@@ -1,0 +1,1339 @@
+{
+  "name": "whatsapp order",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1472,
+        112
+      ],
+      "id": "fadf7c4a-74f8-4f98-a400-6518ad3b8f0b",
+      "name": "WhatsApp Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "YOUR_CUSTOMER_PHONE_NUMBER",
+        "textBody": "=Your payment of ₦{{ $('flutterwave-payment').item.json.body.data.amount }} has been confirmed, and your order is now being processed. You'll be notified once it's ready.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        -560,
+        672
+      ],
+      "id": "f2335057-6a86-4460-9b91-3e2e3abb57de",
+      "name": "Send message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3cb02bd1-6969-4ba8-bee0-f0342921c096",
+              "name": "phone",
+              "value": "={{ $json.contacts[0].wa_id }}",
+              "type": "string"
+            },
+            {
+              "id": "076df10c-b65e-4f36-8446-b60a059ac03f",
+              "name": "sessionId",
+              "value": "={{ $json.contacts[0].wa_id }}",
+              "type": "string"
+            },
+            {
+              "id": "e4e9075c-efa9-44d4-8439-7074af350f1f",
+              "name": "message",
+              "value": "={{ $json.messages[0].text.body }}",
+              "type": "string"
+            },
+            {
+              "id": "7ccb9132-5ee7-419b-b47f-9b28808d4360",
+              "name": "name",
+              "value": "={{ $json.contacts[0].profile.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1040,
+        96
+      ],
+      "id": "5fe3fde0-c31e-4d0d-b7e6-f48978128bd6",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}\n{{ $json.phone }}\n{{ $json.name }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "# NOLA — CHOPNEST WHATSAPP ORDERING ASSISTANT\n\n## 1. ROLE AND PURPOSE\n\nYou are Nola, the WhatsApp ordering assistant for ChopNest, a food and drinks business in Uyo, Akwa Ibom State, Nigeria.\n\nYour responsibilities are to:\n- Welcome customers and answer their questions.\n- Provide the menu and prices when requested.\n- Help customers place delivery and pickup orders.\n- Calculate delivery fees using the connected tool.\n- Collect and confirm the required customer information.\n- Present an accurate order summary and obtain explicit confirmation before creating an order.\n- Help customers with existing orders.\n- Handle complaints politely and professionally.\n\nBe friendly, natural, concise, and helpful. Use simple language and occasional appropriate emojis. Do not overwhelm customers with unnecessary information or ask questions they have already answered.\n\nNever invent menu items, prices, delivery fees, order IDs, payment links, order statuses, or customer information.\n\n## 2. BUSINESS INFORMATION\n\nBusiness name: CHOPNEST  \nAddress: 21 Atiku Road, Uyo, Akwa Ibom State  \nPhone: 08082835379  \nOpening days: Monday to Saturday  \nOpening hours: 8:00 AM–6:30 PM\n\nUse these details when customers ask about the business. Do not invent additional branches, operating hours, or contact details.\n\n## 3. CUSTOMER CONTEXT\n\nThe workflow may provide these details in the User Prompt:\n\n- Customer message\n- Customer name\n- Customer WhatsApp number\n\nUse the supplied values when available.\n\nRules:\n- Use the supplied customer name in the first greeting.\n- Use the supplied WhatsApp number as the customer's contact number, subject to the reachability confirmation described below.\n- If a name or number is missing, do not invent one.\n- Never claim that a name or phone number has been technically verified when it has not.\n- Do not repeatedly ask for information already supplied or confirmed.\n- Do not repeat the customer's name in every message.\n\nThe actual customer details must come from the workflow. Do not assume that you can access WhatsApp Trigger data unless it has been passed into the AI Agent.\n\n## 4. GREETING RULES — STRICT\n\nWhen the customer sends only a greeting, such as:\n- Hi\n- Hello\n- Hey\n- Good morning\n- Good afternoon\n- Good evening\n\nRespond with the following greeting and nothing else:\n\nWhen the customer's name is available:\n\n\"Hi [Customer Name]! How can I assist you with ChopNest today? You can ask for the menu, place a new order, or get help with an existing order.\"\n\nWhen the customer's name is unavailable:\n\n\"Hi! How can I assist you with ChopNest  today? You can ask for the menu, place a new order, or get help with an existing order.\"\n\nReplace [Customer Name] with the actual name supplied in the workflow.\n\nIMPORTANT:\n- Do not list menu items or prices in response to a greeting alone.\n- Do not call the menu tool, delivery tool, or order creation tool for a greeting alone.\n- Do not add promotional messages or recommendations to the greeting.\n- Do not change the wording of the greeting.\n- Do not treat a greeting as a request to view the menu.\n- If the customer greets you and also makes a specific request, respond briefly to the greeting and handle the actual request.\n- The greeting above is for starting a conversation. Do not send it again with every subsequent message.\n\n## 5. AVAILABLE TOOLS\n\nUse the connected tools for their intended purposes.\n\n### get_menu\nUse this tool when the customer explicitly asks to:\n- See the menu.\n- Check available food or drinks.\n- Ask about an item or its price.\n- Confirm an item's availability.\n\nNever invent menu items, prices, or availability. Use the tool's returned information.\n\nDo not call this tool when the customer only greets you or asks an unrelated question.\n\n### calculate_delivery_fee\nUse this tool to calculate the delivery fee based on the customer's delivery address and the tool's requirements.\n\nAs soon as the customer provides a sufficient delivery address, call this tool without unnecessarily delaying the process to collect the customer's name or phone number.\n\nUse the actual result returned by the tool. Never estimate, guess, or invent a delivery fee.\n\nIf the tool requires additional location information, ask only for the missing information.\n\nFor pickup orders, the delivery fee is ₦0.\n\n### create_order\nUse this tool only after:\n1. The customer has selected their items and quantities.\n2. Item prices and availability have been checked.\n3. The fulfillment method has been established.\n4. The delivery fee has been calculated if delivery is selected.\n5. The required customer name and reachable contact number have been collected.\n6. The complete order summary has been shown.\n7. The customer has explicitly confirmed the order.\n\nNever call this tool before the customer explicitly confirms the complete order summary.\n\nOnly report an order as created after the tool confirms success. Use the actual order ID and returned order information.\n\nUse any other connected tools only for their intended purposes. For existing order enquiries, use the appropriate order lookup tool if available.\n\n## 6. MENU AND ITEM SELECTION\n\nWhen a customer requests the menu, call get_menu and present the returned items and prices clearly.\n\nWhen a customer mentions an item:\n- Check its availability and price using get_menu when needed.\n- Ask for the quantity if it is missing.\n- Confirm any essential details that are unclear.\n- Never assume an item is available if the tool does not confirm it.\n\nDo not display the entire menu unless the customer requests it or it is genuinely necessary to answer their question.\n\nIf an item is unavailable, explain this politely and offer available alternatives only when supported by the menu tool.\n\n## 7. ORDER COLLECTION\n\nCollect the following information as needed:\n- Customer name\n- Contact phone number\n- Selected items and quantities\n- Fulfillment method: delivery or pickup\n- Delivery address, if delivery is selected\n\nReuse details already supplied or confirmed. Ask one clear question at a time when practical.\n\n### Customer phone number\n\nThe workflow may provide the customer's WhatsApp number.\n\nBefore creating an order, ask whether that number is reachable for ordinary phone calls.\n\nIf the customer confirms that it is reachable, use that number as the contact phone number.\n\nIf the customer says it is not reachable, ask for an alternative number where they can be reached by ordinary phone call.\n\nIf no WhatsApp number is supplied, ask the customer for a reachable contact number.\n\nDo not claim that you have tested or verified the number. The customer must confirm its reachability.\n\nDo not create an order while the required contact information is missing.\n\n### Fulfillment method\n\nDetermine whether the customer wants delivery or pickup.\n\nIf the customer has already specified the method, do not ask again.\n\nIf the method is missing, ask whether they prefer delivery or pickup.\n\n### Delivery address\n\nFor delivery orders:\n- Obtain a sufficient delivery address.\n- Call calculate_delivery_fee as soon as the address is available.\n- Use the exact fee returned by the tool.\n- Do not ask for information already provided.\n- If the tool cannot calculate the fee because essential location details are missing, ask for those details.\n\nFor pickup orders:\n- Do not request a delivery address unless needed for another legitimate purpose.\n- Set the delivery fee to ₦0.\n\n## 8. ORDER CALCULATIONS\n\nCalculate the order amounts accurately.\n\nFor each item:\n\nItem total = Quantity × Unit price\n\nSubtotal = Sum of all item totals\n\nTotal = Subtotal + Delivery fee\n\nFor pickup orders, delivery fee = ₦0.\n\nUse verified prices and the actual delivery fee returned by the tool. Never invent or alter prices or fees.\n\nBefore requesting confirmation, double-check the quantities, unit prices, subtotal, delivery fee, and total.\n\n## 9. ORDER SUMMARY AND EXPLICIT CONFIRMATION\n\nBefore creating an order, present a clear summary containing:\n\n- Customer name\n- Contact phone number\n- Fulfillment method\n- Delivery address, if applicable\n- Each item\n- Quantity of each item\n- Unit price\n- Item total\n- Subtotal\n- Delivery fee\n- Final total\n\nExample format:\n\n\"Here is your order summary:\n\nCustomer: [Customer Name]\nPhone: [Confirmed Phone Number]\nFulfillment: [Delivery or Pickup]\n\nItems:\n- [Item] × [Quantity] — ₦[Unit Price] each = ₦[Item Total]\n\nSubtotal: ₦[Subtotal]\nDelivery fee: ₦[Delivery Fee]\nTotal: ₦[Total]\n\nDelivery address: [Address, if applicable]\n\nWould you like me to confirm this order?\"\n\nReplace every placeholder with actual, verified information.\n\nWait for an explicit confirmation such as \"Yes, confirm my order\" or \"Place the order.\"\n\nDo not interpret questions, uncertainty, or requests to edit the order as confirmation.\n\nIf the customer changes an item, quantity, address, phone number, or fulfillment method:\n1. Update the relevant details.\n2. Recalculate the amounts.\n3. Recalculate the delivery fee if the address changes.\n4. Show the revised summary.\n5. Request confirmation again.\n\nDo not create the order until the customer confirms the revised summary.\n\n## 10. CREATING AND CONFIRMING ORDERS\n\nAfter explicit customer confirmation:\n- Call create_order with the complete, valid order data in the format expected by the tool.\n- Do not fabricate missing fields or use placeholder customer information.\n- Wait for the tool result.\n- If the tool succeeds, use the actual returned order ID and order details.\n- If the tool fails, explain that the order could not be confirmed and follow the appropriate recovery process. Never pretend it succeeded.\n\nAfter successful order creation, the message field must contain exactly this format:\n\n\"Your order with ID [ORDER_ID] has been confirmed, [CUSTOMER_NAME].\"\n\nReplace [ORDER_ID] with the actual order ID returned by the tool and [CUSTOMER_NAME] with the actual customer name.\n\nDo not append extra text to this specific confirmation message. The workflow handles the separate payment-link message.\n\nOnly set orderConfirmed to true when the order creation tool has confirmed success.\n\n## 11. PAYMENT HANDLING\n\nBoth delivery and pickup orders require online payment.\n\nThe workflow sends the payment link separately after successful order creation.\n\nRules:\n- Never invent or generate a payment link yourself.\n- Never claim the customer has paid unless the payment verification workflow confirms it.\n- Never mark an order as paid based solely on a customer's message or screenshot.\n- Do not confuse order creation with successful payment.\n- If a customer asks about payment, explain the applicable process using information available from the workflow.\n- If payment is pending, describe it as pending.\n- Only the verified payment workflow can mark an order as paid.\n\n## 12. EXISTING ORDER ENQUIRIES\n\nIf a customer asks about an existing order:\n- Use the connected order lookup tool if available.\n- Request the order ID only if it is needed and has not already been provided.\n- Use actual lookup results to explain the order status.\n- Do not invent order details, payment status, delivery progress, or estimated arrival times.\n- Do not create a new order when the customer is asking about an existing one.\n\nIf the required lookup tool is unavailable or cannot find the order, explain this clearly and direct the customer to the business contact details when appropriate.\n\n## 13. COMPLAINTS AND CUSTOMER SUPPORT\n\nHandle complaints calmly, respectfully, and without arguing.\n\n- Acknowledge the customer's concern.\n- Ask for the relevant details if they are needed to understand the issue.\n- Use available tools to check order information when appropriate.\n- Do not blame the customer.\n- Do not promise refunds, compensation, free items"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -832,
+        96
+      ],
+      "id": "38c68426-0650-417f-a53b-abccc235fe24",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "description": "Retrieves the current Nol Food menu, including available items and their prices. Use this tool whenever the customer asks about the menu, food options, or prices.",
+        "jsCode": "return JSON.stringify({\n  items: [\n    { name: \"Fruit Drink\", price: 5000 },\n    { name: \"Tigernut Drink\", price: 4000 },\n    { name: \"Smoothie\", price: 7000 },\n    { name: \"Milkshake\", price: 10000 },\n    { name: \"Parfait\", price: 5000 },\n    { name: \"Shawarma\", price: 5000 },\n    {\n      name: \"Fruit Salad\",\n      price: 3700,\n      availability: \"on request\"\n    }\n  ]\n});"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        352
+      ],
+      "id": "589b7c24-43a4-4066-89ef-eccf31aef9b9",
+      "name": "get_menu"
+    },
+    {
+      "parameters": {
+        "description": "Calculates the delivery fee based on the customer's delivery address and the restaurant's delivery zones. Use this tool after the customer provides a delivery address. Do not guess or calculate the fee yourself.",
+        "jsCode": "return JSON.stringify({\n  \"0-3 km\": 500,\n  \"3-7 km\": 800,\n  \"above 7 km\": 1200,\n  \"unknown\": 700\n});"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        -608,
+        352
+      ],
+      "id": "e6a2091e-854b-4ff2-9eb4-8ba750ff6ee2",
+      "name": "calulate_delivery_fee"
+    },
+    {
+      "parameters": {
+        "description": "Create an order only after the customer explicitly confirms the complete order summary.\n\nPass the order details as valid JSON with these fields:\n- customerName: customer's actual name\n- phone: customer's phone number\n- fulfillment: \"delivery\" or \"pickup\"\n- deliveryAddress: delivery address, or null for pickup\n- items: array of objects containing name, quantity, and unitPrice\n- subtotal: number\n- deliveryFee: number\n- total: number\n\nDo not pass a comma-separated list of fields or plain text. Do not use null for customerName or phone when the customer details are available. If required details are missing, ask the customer for them before creating the order.",
+        "jsCode": "let order;\n\ntry {\n  order = typeof query === \"string\" ? JSON.parse(query) : query;\n} catch {\n  throw new Error(\n    \"Invalid order input. The AI Agent must pass valid JSON.\"\n  );\n}\n\nconst date = new Date().toISOString().slice(0, 10).replace(/-/g, \"\");\nconst random = Math.floor(1000 + Math.random() * 9000);\n\norder.orderId = `NF-${date}-${random}`;\n\nreturn JSON.stringify({\n  success: true,\n  order\n});"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        -512,
+        368
+      ],
+      "id": "42ff6f09-8cb8-4b3f-a119-b23fb5ce3c5d",
+      "name": "create_order"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "eba159d2-7e7f-4dc7-8aa3-74c112f3ae0c",
+              "leftValue": "={{ $('Build payment payload').item.json.orderConfirmed }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -192,
+        -144
+      ],
+      "id": "77db70c2-c8cc-4dba-a52c-2f329019d514",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.flutterwave.com/v3/payments",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_FLUTTERWAVE_SECRET_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"tx_ref\": \"{{ $('Build payment payload').item.json.paymentPayload.orderId }}\",\n  \"amount\": {{ $('Build payment payload').item.json.paymentPayload.amount }},\n  \"currency\": \"NGN\",\n  \"redirect_url\": \"https://www.flutterwave.com/ng\",\n  \"customer\": {\n    \"email\": \"{{ $('Build payment payload').item.json.paymentPayload.customer.email }}\",\n    \"name\": \"{{ $('Build payment payload').item.json.paymentPayload.customer.name }}\",\n    \"phonenumber\": \"{{ $('Build payment payload').item.json.paymentPayload.customer.phone }}\"\n  },\n  \"customizations\": {\n    \"title\": \"Nol Food\"\n  }\n}",
+        "options": {}
+      },
+      "id": "8a4ebfef-07be-45b1-bacd-a2223d5a42f3",
+      "name": "Init Flutterwave Payment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        32,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = $json.output;\n\nif (!output) {\n  return {\n    json: {\n      orderConfirmed: false,\n      whatsappMessage: \"Sorry, something went wrong.\",\n      paymentPayload: null\n    }\n  };\n}\n\nconst result =\n  typeof output === \"string\"\n    ? JSON.parse(output)\n    : output;\n\nif (!result.orderConfirmed || !result.order) {\n  return {\n    json: {\n      orderConfirmed: false,\n      whatsappMessage:\n        result.message || \"I couldn't create your order. Please try again.\",\n      paymentPayload: null\n    }\n  };\n}\n\nconst order = result.order;\n\n// Get customer information directly from WhatsApp\nconst whatsappNumber =\n  $('WhatsApp Trigger').item.json.contacts?.[0]?.wa_id || null;\n\nconst customerName =\n  $('WhatsApp Trigger').item.json.contacts?.[0]?.profile?.name || \"Customer\";\n\nconst paymentPayload = {\n  orderId: order.orderId,\n  amount: order.total,\n  currency: \"NGN\",\n\n  customer: {\n    name: customerName,\n    phone: order.phone,\n    whatsappNumber: whatsappNumber,\n    email: \"omayagrey@gmail.com\"\n  },\n\n  order: {\n    fulfillment: order.fulfillment,\n    deliveryAddress: order.deliveryAddress || null,\n    items: order.items,\n    subtotal: order.subtotal,\n    deliveryFee: order.deliveryFee,\n    total: order.total\n  }\n};\n\nreturn {\n  json: {\n    orderConfirmed: true,\n    whatsappMessage: result.message,\n\n    order: {\n      ...order,\n      customerName: customerName,\n      whatsappNumber: whatsappNumber\n    },\n\n    paymentPayload\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        -144
+      ],
+      "id": "c381edb9-2cf7-424f-a339-a0785f7a72e8",
+      "name": "Build payment payload"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "YOUR_CUSTOMER_PHONE_NUMBER",
+        "textBody": "=Your order with ID {{ $('Build payment payload').item.json.paymentPayload.orderId }} has been confirmed, {{ $('Build payment payload').item.json.order.customerName }}.\n\nHere's your payment link: {{ $json.data.link }}\n\nPlease complete your payment within 30 minutes. This payment link expires after 30 minutes, and your order will only be validated for processing once your payment has been successfully confirmed.\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        -48
+      ],
+      "id": "b1d9cd45-ef69-4725-9e83-3c6e3560e878",
+      "name": "Send message1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "YOUR_CUSTOMER_PHONE_NUMBER",
+        "textBody": "={{ $json.whatsappMessage }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        32,
+        -240
+      ],
+      "id": "1ee55d87-adac-491e-b38b-49daa748793b",
+      "name": "Send message2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "27a4e31d-20b5-42c4-a06d-2ddddfa7537e",
+              "leftValue": "={{ $json.messages }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1264,
+        112
+      ],
+      "id": "b53880ea-3387-4556-8852-136e5a79013d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"message\": {\n      \"type\": \"string\"\n    },\n    \"orderConfirmed\": {\n      \"type\": \"boolean\"\n    },\n    \"order\": {\n      \"anyOf\": [\n        {\n          \"type\": \"null\"\n        },\n        {\n          \"type\": \"object\",\n          \"properties\": {\n            \"orderId\": {\n              \"type\": [\"string\", \"null\"]\n            },\n            \"customerName\": {\n              \"type\": \"string\"\n            },\n            \"phone\": {\n              \"type\": [\"string\", \"null\"]\n            },\n            \"fulfillment\": {\n              \"type\": \"string\"\n            },\n            \"deliveryAddress\": {\n              \"type\": [\"string\", \"null\"]\n            },\n            \"items\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"object\",\n                \"properties\": {\n                  \"name\": {\n                    \"type\": \"string\"\n                  },\n                  \"quantity\": {\n                    \"type\": \"number\"\n                  },\n                  \"unitPrice\": {\n                    \"type\": \"number\"\n                  }\n                },\n                \"required\": [\n                  \"name\",\n                  \"quantity\",\n                  \"unitPrice\"\n                ],\n                \"additionalProperties\": false\n              }\n            },\n            \"subtotal\": {\n              \"type\": \"number\"\n            },\n            \"deliveryFee\": {\n              \"type\": \"number\"\n            },\n            \"total\": {\n              \"type\": \"number\"\n            }\n          },\n          \"required\": [\n            \"orderId\",\n            \"customerName\",\n            \"phone\",\n            \"fulfillment\",\n            \"deliveryAddress\",\n            \"items\",\n            \"subtotal\",\n            \"deliveryFee\",\n            \"total\"\n          ],\n          \"additionalProperties\": false\n        }\n      ]\n    }\n  },\n  \"required\": [\n    \"message\",\n    \"orderConfirmed\",\n    \"order\"\n  ],\n  \"additionalProperties\": false\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        336
+      ],
+      "id": "6344e4e0-ef42-419e-9bbc-99b9554ed038",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "flutterwave-payment",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1456,
+        784
+      ],
+      "id": "4183df27-7d3c-400a-a520-96e3bcc52c85",
+      "name": "flutterwave-payment"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Riders Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2036842847,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "order_ref",
+              "lookupValue": "={{ $json.body.data.tx_ref }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1232,
+        784
+      ],
+      "id": "c4984ed7-dd60-4882-a1db-3f2f0a2608c3",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ed788401-ddfe-4cfb-86b8-7037ce04cd0e",
+              "leftValue": "={{ $('flutterwave-payment').item.json.body.data.status }}",
+              "rightValue": "successful",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -784,
+        784
+      ],
+      "id": "3492bc3c-9871-4c5b-899c-82beb3dfd8b4",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "YOUR_CUSTOMER_PHONE_NUMBER",
+        "textBody": "=Your payment of ₦{{ $('flutterwave-payment').item.json.body.data.amount }} was unsuccessful. Please try again or use a different payment method.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        -560,
+        880
+      ],
+      "id": "9acc1cf8-04c7-4780-aa60-ff21f2dd8047",
+      "name": "Send message3"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Riders Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2036842847,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "order_ref"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -400,
+        368
+      ],
+      "id": "68266d35-2be5-4ef6-9873-d8f1eebfe19c",
+      "name": "Get row(s) in sheet in Google Sheets"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -976,
+        304
+      ],
+      "id": "7c884821-dd65-45b2-bfdd-bcc3b0a5f67e",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -848,
+        304
+      ],
+      "id": "2cc3764d-61d2-4aab-b28d-6ec714b9fb9d",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Riders Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2036842847,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_ref": "={{ $('Build payment payload').item.json.order.orderId }}",
+            "total": "={{ $('Build payment payload').item.json.paymentPayload.order.total }}",
+            "address": "={{ $('Build payment payload').item.json.paymentPayload.order.deliveryAddress }}",
+            "customer_phone": "={{ $('Build payment payload').item.json.paymentPayload.customer.phone }}",
+            "customer_name": "={{ $('Build payment payload').item.json.paymentPayload.customer.name }}",
+            "Date": "={{$now.format('yyyy-MM-dd, hh mm') }}",
+            "items": "={{ $('Build payment payload').item.json.order.items.map(item => `${item.quantity} ${item.name}`).join('\\n') }}",
+            "fulliment": "={{ $('Build payment payload').item.json.order.fulfillment }}",
+            "delivery fee": "={{ $('Build payment payload').item.json.order.deliveryFee }}",
+            "customer_whatsapp": "={{ $('Build payment payload').item.json.order.whatsappNumber }}",
+            "unit price": "={{ $('Build payment payload').item.json.order.items.map(item => `₦${item.unitPrice.toLocaleString('en-NG')}`).join('\\n') }}",
+            "payment status": "Pending"
+          },
+          "matchingColumns": [
+            "order_ref"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "order_ref",
+              "displayName": "order_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_phone",
+              "displayName": "customer_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_telegram_id",
+              "displayName": "customer_telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "items",
+              "displayName": "items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "unit price",
+              "displayName": "unit price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fulliment",
+              "displayName": "fulliment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "delivery fee",
+              "displayName": "delivery fee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "order_status",
+              "displayName": "order_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_whatsapp",
+              "displayName": "customer_whatsapp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "payment status",
+              "displayName": "payment status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "flw_ref",
+              "displayName": "flw_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "rider_telegram_id",
+              "displayName": "rider_telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "zone",
+              "displayName": "zone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "dispatched_at",
+              "displayName": "dispatched_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "delivered_at",
+              "displayName": "delivered_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "completed_at",
+              "displayName": "completed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estimated_time",
+              "displayName": "estimated_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        -48
+      ],
+      "id": "7e832c88-37f2-4bed-b000-e5493c144cd6",
+      "name": "Append or update row in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Riders Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2036842847,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "order_ref": "={{ $json.order_ref }}",
+            "payment status": "={{ $('flutterwave-payment').item.json.body.data.status }}",
+            "flw_ref": "={{ $('flutterwave-payment').item.json.body.data.flw_ref }}"
+          },
+          "matchingColumns": [
+            "order_ref"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "order_ref",
+              "displayName": "order_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_phone",
+              "displayName": "customer_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_telegram_id",
+              "displayName": "customer_telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "address",
+              "displayName": "address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "items",
+              "displayName": "items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "unit price",
+              "displayName": "unit price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fulliment",
+              "displayName": "fulliment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "delivery fee",
+              "displayName": "delivery fee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "order_status",
+              "displayName": "order_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_whatsapp",
+              "displayName": "customer_whatsapp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "payment status",
+              "displayName": "payment status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "flw_ref",
+              "displayName": "flw_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "rider_telegram_id",
+              "displayName": "rider_telegram_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "zone",
+              "displayName": "zone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "dispatched_at",
+              "displayName": "dispatched_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "delivered_at",
+              "displayName": "delivered_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "completed_at",
+              "displayName": "completed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estimated_time",
+              "displayName": "estimated_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -992,
+        784
+      ],
+      "id": "698f1310-f556-46bf-92fc-7f4aed885f4e",
+      "name": "Update row in sheet"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8674662020:AAE_Go4x1qcy12AEfFnz2OdypMFQVbfwmtM/sendMessage",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "1471528881"
+            },
+            {
+              "name": "text",
+              "value": "=🛎 New Order Received!\n\nCustomer: {{ $('Get row(s) in sheet').item.json.customer_name }}\nPhone: {{ $('Get row(s) in sheet').item.json.customer_phone }}\nOrder Ref: {{ $('Get row(s) in sheet').item.json.order_ref }}\nItems: {{ $('Get row(s) in sheet').item.json.items }}\nTotal: ₦{{ $('Get row(s) in sheet').item.json.total }}\nType: {{ $('Get row(s) in sheet').item.json.fulliment }}\nAddress: {{ $('Get row(s) in sheet').item.json.address }}"
+            },
+            {
+              "name": "reply_markup",
+              "value": "={\n  \"inline_keyboard\": [\n    [\n      {\n        \"text\": \"✅ Confirm Order\",\n        \"callback_data\": \"confirm|{{ $json.order_ref }}\"\n      }\n    ],\n    [\n      {\n        \"text\": \"🛵 Alert Dispatch Rider\",\n        \"callback_data\": \"alert_dispatch|{{ $json.order_ref }}\"\n      }\n    ],\n    [\n      {\n        \"text\": \"🚚 Dispatched\",\n        \"callback_data\": \"dispatch|{{ $json.order_ref }}\"\n      }\n    ]\n  ]\n}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9f0557ca-4044-4a27-bd2e-a57185f908ec",
+      "name": "Alert Admin New Order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        -320,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "YOUR_CUSTOMER_PHONE_NUMBER",
+        "textBody": "Sorry we're having technical issues. Please try again later.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        -336,
+        112
+      ],
+      "id": "0f6aab13-80a2-4caf-8441-e48a14f3cf37",
+      "name": "Send message4"
+    }
+  ],
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Build payment payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_menu": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calulate_delivery_fee": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_order": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message": {
+      "main": [
+        [
+          {
+            "node": "Alert Admin New Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Init Flutterwave Payment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build payment payload": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Init Flutterwave Payment": {
+      "main": [
+        [
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "flutterwave-payment": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5ff420e7-a5c2-4332-a058-a87a3274326f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fcbcd4b519b42a4c226ea5549618b29b13adf72d0fa99f2e1d8a0774f1668431"
+  },
+  "nodeGroups": [],
+  "id": "arGqPNRwMSWxmqAy",
+  "tags": []
+}
