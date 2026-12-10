@@ -35,6 +35,17 @@ ChopNest uses an AI agent connected to WhatsApp and n8n to automate the food ord
 6. Flutterwave is used to initiate payment.
 7. Payment webhook events update the order record and trigger relevant notifications.
 
+## Screenshots
+
+### n8n Workflow Overview
+![ChopNest Workflow](screenshots/chopnest-workflow-overview.png)
+
+### WhatsApp Ordering Conversation
+![WhatsApp Conversation](screenshots/chopnest-whatsapp-conversation.png)
+
+### Order Confirmation
+![Order Confirmation](screenshots/chopnest-order-confirmation.png)
+
 ## Project Structure
 
 ```text
@@ -46,6 +57,9 @@ chopnest-whatsapp-ordering-system/
 │   ├── system-architecture.md
 │   └── workflow-explanation.md
 ├── screenshots/
+│   ├── chopnest-workflow-overview.png
+│   ├── chopnest-whatsapp-conversation.png
+│   └── chopnest-order-confirmation.png
 └── .gitignore
 ```
 
